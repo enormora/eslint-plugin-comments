@@ -38,5 +38,23 @@ check-package: compile
 publish-dry-run: compile
     packtory publish
 
+validate-release-pr:
+    packtory release-pull-request validate
+
+verify-release-dependencies:
+    npm audit signatures
+    version=$(node --print "require('./package.json').devDependencies['@packtory/cli']") && \
+      predicate=$(npm view "@packtory/cli@${version}" dist.attestations.provenance.predicateType) && \
+      test "$predicate" = 'https://slsa.dev/provenance/v1'
+
+authorize-release-publish *options:
+    packtory release-pull-request authorize-publish {{options}}
+
+prepare-release: compile
+    packtory release-pull-request maintain --no-dry-run
+
+publish-release: compile
+    packtory release --publish --tag --push --github-release --no-dry-run
+
 changelog:
     packtory changelog
