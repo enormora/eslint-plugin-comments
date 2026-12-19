@@ -1,34 +1,32 @@
-[![NPM Version](https://img.shields.io/npm/v/eslint-plugin-comments.svg?style=flat)](https://www.npmjs.org/package/eslint-plugin-comments)
-[![Build Status](https://img.shields.io/travis/lo1tuma/eslint-plugin-comments.svg?style=flat)](https://travis-ci.org/lo1tuma/eslint-plugin-comments)
-[![Coverage Status](https://img.shields.io/coveralls/lo1tuma/eslint-plugin-comments.svg?style=flat)](https://coveralls.io/r/lo1tuma/eslint-plugin-comments)
-[![Peer Dependencies](http://img.shields.io/david/peer/lo1tuma/eslint-plugin-comments.svg?style=flat)](https://david-dm.org/lo1tuma/eslint-plugin-comments#info=peerDependencies&view=table)
-[![NPM Downloads](https://img.shields.io/npm/dm/eslint-plugin-comments.svg?style=flat)](https://www.npmjs.org/package/eslint-plugin-comments)
-
 # eslint-plugin-comments
 
-ESLint rules for JavaScript comments.
+ESLint rules for comments in JavaScript and TypeScript.
 
-## Install and configure
+## Install
 
-This plugin requires ESLint `1.4.1` or later.
+Requires ESLint 10 and Node.js 26.9 or later in the Node.js 26 release line.
 
-`npm install --save-dev eslint-plugin-comments`
-
-Then add a reference to this plugin and selected rules in your eslint config:
-
-```json
-{
-  "plugins": [
-    "comments"
-  ],
-  "rules": {
-    "comments/no-jsdoc": 2
-  }
-}
+```sh
+npm install --save-dev eslint-plugin-comments
 ```
-See [Configuring Eslint](http://eslint.org/docs/user-guide/configuring) on [eslint.org](http://eslint.org) for more info.
+
+Add the plugin to your flat configuration.
+
+```js
+import * as comments from 'eslint-plugin-comments';
+
+export default [
+    {
+        plugins: { comments },
+        rules: {
+            'comments/no-jsdoc': 'error'
+        }
+    }
+];
+```
 
 ## Rules
 
-* `no-jsdoc` - forbids the use of JSDoc comments (fixable)
+### `no-jsdoc`
 
+Disallows JSDoc comments and can remove them with ESLint's autofix.
