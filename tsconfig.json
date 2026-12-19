@@ -1,6 +1,6 @@
 {
-    "files": ["overkill.config.ts"],
-    "references": [{ "path": "./source" }, { "path": "./test" }],
+    "files": ["tool-configurations/overkill.config.ts"],
+    "references": [{ "path": "./source" }, { "path": "./tool-configurations/tsconfig.tests.json" }],
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
         "noEmit": true,

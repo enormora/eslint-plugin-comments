@@ -4,15 +4,39 @@ default:
     @just --list
 
 compile:
-    npm run build
+    tsc --build
 
-lint: compile
-    npm run lint
+eslint *options:
+    eslint --config tool-configurations/eslint.config.js . --max-warnings 0 {{options}}
+
+lint-file-names:
+    ls-lint -config tool-configurations/ls-lint.yml
+
+lint-dependencies:
+    depcruise source tool-configurations packtory.config.js --config tool-configurations/dependency-cruiser.config.js
+
+lint-unused:
+    knip --config tool-configurations/knip.json
+    knip --config tool-configurations/knip.json --production
+
+lint-duplication:
+    jscpd source --config tool-configurations/jscpd.json
+
+lint: eslint lint-file-names lint-dependencies lint-unused lint-duplication
 
 test-unit:
-    npm test
+    overkill run --config tool-configurations/overkill.config.ts --profile microtests
 
-test: lint test-unit packtory-dry-run
+test-unit-with-coverage:
+    overkill run --config tool-configurations/overkill.config.ts --profile microtests --coverage
 
-packtory-dry-run: compile
+test: compile lint test-unit-with-coverage check-package
+
+check-package: compile
+    packtory pack eslint-plugin-comments --format tar --out target/package.tgz --version 0.0.0-ci
+
+publish-dry-run: compile
     packtory publish
+
+changelog:
+    packtory changelog

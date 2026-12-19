@@ -1,0 +1,10 @@
+{
+    "output": "./target/reports/duplication",
+    "minLines": 3,
+    "minTokens": 16,
+    "threshold": 0.1,
+    "reporters": ["console", "json"],
+    "format": ["typescript"],
+    "gitignore": true,
+    "ignore": ["**/*.test.ts"]
+}

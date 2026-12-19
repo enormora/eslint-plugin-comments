@@ -17,6 +17,6 @@ export default [
     },
     {
         ...nodeConfigFileConfig,
-        files: [ 'eslint.config.js', 'overkill.config.ts', 'packtory.config.js' ]
+        files: [ 'tool-configurations/*.config.{js,ts}', 'packtory.config.js' ]
     }
 ];

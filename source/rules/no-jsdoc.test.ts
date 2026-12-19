@@ -1,5 +1,5 @@
 import { defineRuleTests } from '@overkill-dev/eslint-test';
-import { rules } from '../../source/all-rules.ts';
+import { rules } from '../all-rules.ts';
 
 const ruleTests = defineRuleTests({
     name: 'no-jsdoc',
