@@ -82,8 +82,12 @@ jobs:
                   package-manager-cache: false
             - run: npm ci --ignore-scripts
             - run: npx just verify-release-dependencies
-            - name: Verify the authorized release commit
+            - name: Static code analysis
+              run: npx just static-code-analysis
+            - name: Run tests
               run: npx just test
+            - name: Check package
+              run: npx just check-package
             - name: Verify the release version against npm
               run: npx just publish-dry-run
               env:

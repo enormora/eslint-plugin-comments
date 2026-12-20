@@ -22,7 +22,7 @@ lint-unused:
 lint-duplication:
     jscpd source --config tool-configurations/jscpd.json
 
-lint: eslint lint-file-names lint-dependencies lint-unused lint-duplication
+static-code-analysis: compile eslint lint-file-names lint-dependencies lint-unused lint-duplication
 
 test-unit:
     overkill run --config tool-configurations/overkill.config.ts --profile microtests
@@ -30,7 +30,7 @@ test-unit:
 test-unit-with-coverage:
     overkill run --config tool-configurations/overkill.config.ts --profile microtests --coverage
 
-test: compile lint test-unit-with-coverage check-package
+test: test-unit-with-coverage
 
 check-package: compile
     packtory pack eslint-plugin-comments --format tar --out target/package.tgz --version 0.0.0-ci

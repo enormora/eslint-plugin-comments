@@ -39,7 +39,7 @@ export async function buildConfiguration() {
             githubActionsContinuousIntegration: {
                 trigger: 'workflow-dispatch',
                 workflowFile: 'main.yml',
-                requiredStatusContexts: [ 'Test (26.x)', 'Workflow security analysis', 'Release PR policy' ]
+                requiredStatusContexts: [ 'Verify code', 'Workflow security analysis', 'Release PR policy' ]
             }
         },
         commonPackageSettings: {

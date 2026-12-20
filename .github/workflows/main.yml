@@ -16,8 +16,8 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-    test:
-        name: Test (26.x)
+    verify-code:
+        name: Verify code
         runs-on: ubuntu-latest
         timeout-minutes: 15
         permissions:
@@ -31,7 +31,12 @@ jobs:
                   node-version-file: package.json
                   package-manager-cache: false
             - run: npm ci --ignore-scripts
-            - run: npx just test
+            - name: Static code analysis
+              run: npx just static-code-analysis
+            - name: Run tests
+              run: npx just test
+            - name: Check package
+              run: npx just check-package
 
     workflow-security:
         name: Workflow security analysis
