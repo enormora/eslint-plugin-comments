@@ -1,0 +1,112 @@
+name: Continuous integration
+
+on:
+    workflow_call:
+    pull_request:
+        types: [opened, reopened, synchronize, labeled, unlabeled]
+    push:
+        branches-ignore: [master]
+    merge_group:
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    verify-code:
+        name: Verify code
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read # required to check out the workflow revision
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7.1.0
+              with:
+                  node-version-file: package.json
+                  package-manager-cache: false
+            - run: npm ci --ignore-scripts
+            - name: Static code analysis
+              run: npx just static-code-analysis
+            - name: Run tests
+              run: npx just test
+            - name: Check package
+              run: npx just check-package
+
+    workflow-security:
+        name: Workflow security analysis
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read # required to check out the workflow revision
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Install Actions lockfile verifier
+              run: gh extension install github/gh-actions-lock --pin v0.4.1
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Verify Actions lockfile
+              run: gh actions-lock --verify
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Run zizmor
+              uses: zizmorcore/zizmor-action@v0.9.2
+              with:
+                  version: 1.33.1
+                  persona: pedantic
+                  min-severity: informational
+                  min-confidence: low
+                  config: .github/zizmor.yml
+                  advanced-security: false
+                  annotations: true
+
+    release-pr-policy:
+        name: Release PR policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        if: >-
+            github.event_name == 'pull_request' ||
+            github.event_name == 'merge_group' ||
+            (github.event_name == 'workflow_dispatch' && github.ref_name == 'release/eslint-plugin-comments')
+        permissions:
+            contents: read # required to check out the workflow revision
+            pull-requests: read # required to read PR labels and validate release PRs
+        steps:
+            - name: Validate release label
+              if: github.event_name == 'pull_request'
+              env:
+                  HAS_RELEASE_LABEL: >-
+                      ${{ contains(github.event.pull_request.labels.*.name, 'release') ||
+                      contains(github.event.pull_request.labels.*.name, 'breaking') ||
+                      contains(github.event.pull_request.labels.*.name, 'feature') ||
+                      contains(github.event.pull_request.labels.*.name, 'enhancement') ||
+                      contains(github.event.pull_request.labels.*.name, 'bug') ||
+                      contains(github.event.pull_request.labels.*.name, 'documentation') ||
+                      contains(github.event.pull_request.labels.*.name, 'upgrade') ||
+                      contains(github.event.pull_request.labels.*.name, 'refactor') ||
+                      contains(github.event.pull_request.labels.*.name, 'build') }}
+              run: |
+                  if [ "$HAS_RELEASE_LABEL" != true ]; then
+                      echo "::error::Apply a release label so Packtory can determine the version bump"
+                      exit 1
+                  fi
+            - uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7.1.0
+              with:
+                  node-version-file: package.json
+                  package-manager-cache: false
+            - run: npm ci --ignore-scripts
+            - name: Validate release pull request
+              if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+              run: npx just validate-release-pr
+              env:
+                  GH_TOKEN: ${{ github.token }}

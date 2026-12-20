@@ -1,0 +1,116 @@
+name: Publish release
+
+on:
+    push:
+        branches: [master]
+    workflow_dispatch:
+        inputs:
+            release_pull_request_number:
+                description: Merged release PR number to retry publishing. Leave empty to refresh the release PR.
+                required: false
+                type: string
+
+permissions: {}
+
+concurrency:
+    group: publish-release
+    cancel-in-progress: false
+
+jobs:
+    continuous-integration:
+        name: Continuous integration
+        if: github.ref_name == 'master'
+        uses: $/.github/workflows/main.yml
+        permissions:
+            contents: read # required to check out the workflow revision
+            pull-requests: read # required to read PR labels and validate release PRs
+
+    authorize-release-publish:
+        name: Authorize release publish
+        needs: continuous-integration
+        if: github.event_name == 'push' || inputs.release_pull_request_number != ''
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read # required to check out the workflow revision
+            pull-requests: read # required to read PR labels and validate release PRs
+        outputs:
+            should_publish: ${{ steps.authorize.outputs.should_publish }}
+            publish_commit_sha: ${{ steps.authorize.outputs.publish_commit_sha }}
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@v7.1.0
+              with:
+                  node-version-file: package.json
+                  package-manager-cache: false
+            - run: npm ci --ignore-scripts
+            - run: npx just verify-release-dependencies
+            - name: Authorize release publish
+              id: authorize
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RELEASE_PULL_REQUEST_NUMBER: ${{ inputs.release_pull_request_number }}
+              run: |
+                  if [ -n "$RELEASE_PULL_REQUEST_NUMBER" ]; then
+                      npx just authorize-release-publish --release-pull-request "$RELEASE_PULL_REQUEST_NUMBER"
+                  else
+                      npx just authorize-release-publish
+                  fi
+
+    publish-release:
+        name: Publish release
+        needs: authorize-release-publish
+        if: needs.authorize-release-publish.outputs.should_publish == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: write # required to create release tags and GitHub Releases
+            id-token: write # required to authenticate to npm with Trusted Publishing
+            pull-requests: read # required to read PR labels and validate release PRs
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  ref: ${{ needs.authorize-release-publish.outputs.publish_commit_sha }}
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@v7.1.0
+              with:
+                  node-version-file: package.json
+                  package-manager-cache: false
+            - run: npm ci --ignore-scripts
+            - run: npx just verify-release-dependencies
+            - name: Static code analysis
+              run: npx just static-code-analysis
+            - name: Run tests
+              run: npx just test
+            - name: Check package
+              run: npx just check-package
+            - name: Verify the release version against npm
+              run: npx just publish-dry-run
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Publish release
+              run: npx just publish-release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+    maintain-release-pr:
+        name: Maintain release PR
+        needs: [continuous-integration, authorize-release-publish, publish-release]
+        if: >-
+            always() &&
+            github.ref_name == 'master' &&
+            (github.event_name == 'push' || inputs.release_pull_request_number == '') &&
+            needs.continuous-integration.result == 'success' &&
+            (needs.authorize-release-publish.result == 'success' || needs.authorize-release-publish.result == 'skipped') &&
+            (needs.publish-release.result == 'success' || needs.publish-release.result == 'skipped')
+        uses: $/.github/workflows/release.yml
+        permissions:
+            actions: write # required to dispatch release PR checks
+            contents: write # required to create and update the release branch
+            issues: write # required to apply the release label
+            pull-requests: write # required to create and update the release PR
+            statuses: write # required to report checks on the release PR

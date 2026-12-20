@@ -1,0 +1,13 @@
+{
+    "extends": "../tsconfig.base.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "../target/buildcache/test.tsbuildinfo",
+        "emitDeclarationOnly": true,
+        "outDir": "../target/build/test",
+        "rewriteRelativeImportExtensions": false,
+        "allowImportingTsExtensions": true,
+        "rootDir": "../source"
+    },
+    "references": [{ "path": "../source" }],
+    "include": ["../source/**/*.test.ts"]
+}
