@@ -33,7 +33,7 @@
         "node": "^26.9.0"
     },
     "dependencies": {
-        "doctrine": "0.6.4"
+        "doctrine": "3.0.0"
     },
     "devDependencies": {
         "@enormora/eslint-config-base": "0.0.93",
