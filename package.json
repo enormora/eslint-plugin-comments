@@ -48,7 +48,7 @@
         "dependency-cruiser": "18.9.1",
         "eslint": "10.17.0",
         "jscpd": "5.5.0",
-        "knip": "6.56.0",
+        "knip": "6.59.0",
         "rust-just": "1.59.0",
         "typescript": "6.0.3"
     },
