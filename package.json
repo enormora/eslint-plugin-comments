@@ -43,7 +43,7 @@
         "@ls-lint/ls-lint": "2.3.2",
         "@overkill-dev/eslint-test": "0.0.31",
         "@overkill-dev/test": "0.0.115",
-        "@packtory/cli": "0.0.132",
+        "@packtory/cli": "0.0.133",
         "@types/doctrine": "0.0.9",
         "dependency-cruiser": "18.9.1",
         "eslint": "10.17.0",
