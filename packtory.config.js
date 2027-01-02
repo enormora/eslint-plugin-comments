@@ -32,7 +32,7 @@ export async function buildConfiguration() {
         },
         releasePullRequest: {
             branch: 'release/eslint-plugin-comments',
-            defaultBranch: 'master',
+            defaultBranch: 'main',
             title: 'Prepare release',
             body: 'Updates CHANGELOG.md for the next eslint-plugin-comments release.',
             label: 'release',

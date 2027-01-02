@@ -2,7 +2,7 @@ name: Publish release
 
 on:
     push:
-        branches: [master]
+        branches: [main]
     workflow_dispatch:
         inputs:
             release_pull_request_number:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
     continuous-integration:
         name: Continuous integration
-        if: github.ref_name == 'master'
+        if: github.ref_name == 'main'
         uses: $/.github/workflows/main.yml
         permissions:
             contents: read # required to check out the workflow revision
@@ -102,7 +102,7 @@ jobs:
         needs: [continuous-integration, authorize-release-publish, publish-release]
         if: >-
             always() &&
-            github.ref_name == 'master' &&
+            github.ref_name == 'main' &&
             (github.event_name == 'push' || inputs.release_pull_request_number == '') &&
             needs.continuous-integration.result == 'success' &&
             (needs.authorize-release-publish.result == 'success' || needs.authorize-release-publish.result == 'skipped') &&
