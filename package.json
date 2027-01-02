@@ -50,7 +50,7 @@
         "jscpd": "5.5.0",
         "knip": "6.59.0",
         "rust-just": "1.60.0",
-        "typescript": "6.0.3"
+        "typescript": "7.1.2"
     },
     "peerDependencies": {
         "eslint": "^10.0.0"
